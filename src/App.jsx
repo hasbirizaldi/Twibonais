@@ -1,5 +1,6 @@
 import React, { useRef, useState, useEffect } from "react";
 import { Stage, Layer, Image as KonvaImage } from "react-konva";
+import "./App.css";
 
 function App() {
   const stageRef = useRef();
@@ -137,64 +138,64 @@ function App() {
   };
 
   return (
-    <div style={{ textAlign: "center" }}>
-      <h2>Twibbon React PRO</h2>
+  <div className="app-container">
+    <h2 className="title">Twibon WKWKWK 😎</h2>
 
+    <div className="upload-box">
       <input type="file" accept="image/*" onChange={handleUpload} />
-      <br /><br />
-
-      <Stage
-        width={400}
-        height={400}
-        ref={stageRef}
-        onWheel={handleWheel}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
-        style={{
-          border: "1px solid #ccc",
-          margin: "auto",
-          touchAction: "none",
-        }}
-      >
-        <Layer>
-          {/* FOTO USER */}
-          {userImage && (
-            <KonvaImage
-              image={userImage}
-              x={position.x}
-              y={position.y}
-              draggable={!isPinching} // 🔥 FIX UTAMA
-              scaleX={scale}
-              scaleY={scale}
-              onDragEnd={(e) => {
-                setPosition({
-                  x: e.target.x(),
-                  y: e.target.y(),
-                });
-              }}
-            />
-          )}
-
-          {/* FRAME */}
-          {frameImage && (
-            <KonvaImage
-              image={frameImage}
-              x={0}
-              y={0}
-              width={400}
-              height={400}
-              listening={false}
-            />
-          )}
-        </Layer>
-      </Stage>
-
-      <br />
-      <p>Drag = geser | Scroll / Cubit = zoom</p>
-
-      <button onClick={handleDownload}>Download HD</button>
     </div>
-  );
+
+    <div className="canvas-wrapper">
+      <div className="konva-container">
+        <Stage
+          width={400}
+          height={400}
+          ref={stageRef}
+          onWheel={handleWheel}
+          onTouchMove={handleTouchMove}
+          onTouchEnd={handleTouchEnd}
+          style={{ touchAction: "none" }}
+        >
+          <Layer>
+            {userImage && (
+              <KonvaImage
+                image={userImage}
+                x={position.x}
+                y={position.y}
+                draggable={!isPinching}
+                scaleX={scale}
+                scaleY={scale}
+                onDragEnd={(e) => {
+                  setPosition({
+                    x: e.target.x(),
+                    y: e.target.y(),
+                  });
+                }}
+              />
+            )}
+
+            {frameImage && (
+              <KonvaImage
+                image={frameImage}
+                x={0}
+                y={0}
+                width={400}
+                height={400}
+                listening={false}
+              />
+            )}
+          </Layer>
+        </Stage>
+      </div>
+    </div>
+
+    <p className="info">Drag = geser | Cubit / Scroll = zoom</p>
+
+    <button className="download-btn" onClick={handleDownload}>
+      Donlot Cuy 🚀
+    </button>
+  </div>
+);
 }
 
 export default App;
