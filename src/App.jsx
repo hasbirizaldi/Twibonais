@@ -3,14 +3,16 @@ import { Stage, Layer, Image as KonvaImage } from "react-konva";
 
 function App() {
   const stageRef = useRef();
+
   const lastDist = useRef(0);
-  const lastCenter = useRef(null);
 
   const [userImage, setUserImage] = useState(null);
   const [frameImage, setFrameImage] = useState(null);
 
   const [scale, setScale] = useState(1);
   const [position, setPosition] = useState({ x: 0, y: 0 });
+
+  const [isPinching, setIsPinching] = useState(false);
 
   // load frame
   useEffect(() => {
@@ -37,7 +39,7 @@ function App() {
     if (file) reader.readAsDataURL(file);
   };
 
-  // ===== DESKTOP ZOOM (FOCUS KE MOUSE) =====
+  // ===== DESKTOP ZOOM =====
   const handleWheel = (e) => {
     e.evt.preventDefault();
 
@@ -48,15 +50,14 @@ function App() {
     const newScale =
       e.evt.deltaY > 0 ? scale / scaleBy : scale * scaleBy;
 
-    // hitung posisi baru biar zoom ke titik kursor
-    const mousePointTo = {
+    const pointTo = {
       x: (pointer.x - position.x) / scale,
       y: (pointer.y - position.y) / scale,
     };
 
     const newPos = {
-      x: pointer.x - mousePointTo.x * newScale,
-      y: pointer.y - mousePointTo.y * newScale,
+      x: pointer.x - pointTo.x * newScale,
+      y: pointer.y - pointTo.y * newScale,
     };
 
     setScale(newScale);
@@ -77,12 +78,14 @@ function App() {
     };
   };
 
-  // ===== MOBILE PINCH (FOCUS KE JARI) =====
+  // ===== PINCH ZOOM MOBILE =====
   const handleTouchMove = (e) => {
     const touch1 = e.evt.touches[0];
     const touch2 = e.evt.touches[1];
 
     if (touch1 && touch2) {
+      setIsPinching(true);
+
       const p1 = { x: touch1.clientX, y: touch1.clientY };
       const p2 = { x: touch2.clientX, y: touch2.clientY };
 
@@ -91,14 +94,16 @@ function App() {
 
       if (!lastDist.current) {
         lastDist.current = dist;
-        lastCenter.current = center;
         return;
       }
 
-      const scaleBy = dist / lastDist.current;
+      // biar gak getar
+      if (Math.abs(dist - lastDist.current) < 2) return;
+
+      // smoothing biar halus
+      const scaleBy = 1 + (dist - lastDist.current) * 0.002;
       const newScale = scale * scaleBy;
 
-      // fokus ke tengah jari
       const pointTo = {
         x: (center.x - position.x) / scale,
         y: (center.y - position.y) / scale,
@@ -113,13 +118,13 @@ function App() {
       setPosition(newPos);
 
       lastDist.current = dist;
-      lastCenter.current = center;
     }
   };
 
+  // reset pinch
   const handleTouchEnd = () => {
     lastDist.current = 0;
-    lastCenter.current = null;
+    setIsPinching(false);
   };
 
   // ===== DOWNLOAD =====
@@ -152,13 +157,13 @@ function App() {
         }}
       >
         <Layer>
-          {/* USER IMAGE */}
+          {/* FOTO USER */}
           {userImage && (
             <KonvaImage
               image={userImage}
               x={position.x}
               y={position.y}
-              draggable
+              draggable={!isPinching} // 🔥 FIX UTAMA
               scaleX={scale}
               scaleY={scale}
               onDragEnd={(e) => {
@@ -185,7 +190,7 @@ function App() {
       </Stage>
 
       <br />
-      <p>Drag = geser | Scroll / Pinch = zoom bebas</p>
+      <p>Drag = geser | Scroll / Cubit = zoom</p>
 
       <button onClick={handleDownload}>Download HD</button>
     </div>
